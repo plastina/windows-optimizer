@@ -88,6 +88,16 @@ public class RegistryTweak : TweakBase
             OnBeforeApply(snapshot);
             Ctx.State.Save(snapshot);
         }
+        else if (existing is not null)
+        {
+            // A newer version of the app may write values the saved snapshot doesn't know about. Add those, or Undo would miss them.
+            var missing = edits.Where(e => !existing.Registry.Any(s => IsFor(s, e))).ToList();
+            if (missing.Count > 0)
+            {
+                existing.Registry.AddRange(missing.Select(Capture));
+                Ctx.State.Save(existing);
+            }
+        }
 
         var errors = new List<string>();
         foreach (var edit in edits)
@@ -158,6 +168,11 @@ public class RegistryTweak : TweakBase
 
     /// <summary>Runs during Undo, after registry values are restored. Return text to show the user.</summary>
     protected virtual string? OnUndoing(TweakSnapshot snapshot) => null;
+
+    private static bool IsFor(RegistrySnapshotEntry entry, RegistryEdit edit) =>
+        entry.Hive == edit.Hive
+        && string.Equals(entry.SubKey, edit.SubKey, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(entry.Name, edit.Name, StringComparison.OrdinalIgnoreCase);
 
     private RegistrySnapshotEntry Capture(RegistryEdit edit)
     {
