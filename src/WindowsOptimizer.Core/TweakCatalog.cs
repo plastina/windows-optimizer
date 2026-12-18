@@ -5,6 +5,7 @@ public static class TweakCatalog
 {
     private const string WindowsUpdatePolicy = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate";
     private const string Personalize = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+    private const string Explorer = @"Software\Microsoft\Windows\CurrentVersion\Explorer";
     private const string ExplorerAdvanced = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
     private const string ContentDelivery = @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager";
     private const string International = @"Control Panel\International";
@@ -263,8 +264,9 @@ public static class TweakCatalog
             "Stops keeping the list of recent and frequent files in File Explorer and the Start menu.",
             TweakCategory.Privacy, RiskLevel.Low,
             Reg.CuDword(ExplorerAdvanced, "Start_TrackDocs", 0),
-            Reg.CuDword(ExplorerAdvanced, "ShowRecent", 0),
-            Reg.CuDword(ExplorerAdvanced, "ShowFrequent", 0)),
+            Reg.CuDword(Explorer, "ShowRecent", 0),
+            Reg.CuDword(Explorer, "ShowFrequent", 0)),
+        MediaPlayerTweaks.RecentMediaOff(c),
         new RegistryTweak(c, "telemetry-minimum", "Limit diagnostic data to the minimum",
             "Sets diagnostic data to Required only, by policy, so optional data isn't sent. The lowest level (0) only works on Enterprise and Education, so this uses 1.",
             TweakCategory.Privacy, RiskLevel.Low,
